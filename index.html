@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Price a contracting job from labor, materials, overhead and target profit margin. See the suggested quote, profit and markup as you type.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Contractor pricing calculator | JobQuote</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f56a31' d='M1 11 16 2l15 9v7L16 9 1 18zm0 11 15-9 15 9-15 9Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1e272d;--muted:#5b666c;--line:#dde0df;--orange:#ef6025;--paper:#f7f7f4;--dark:#1e2a32;--profit:#ff9158;--labor:#70beb5;--materials:#8caceb;--overhead:#d2c0a1}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd{margin:0}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:14px;font-weight:550;min-height:38px;border-radius:8px}
+button:hover{color:#b94310}
+:focus-visible{outline:3px solid #cc4914;outline-offset:3px}
+.icon{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(1080px,92%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#fff}
+nav,.row,.brand,.actions,.label,.bottom{display:flex;align-items:center}
+nav,.row,.bottom{justify-content:space-between}
+nav{height:74px}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px;gap:9px}
+.brand svg{width:32px;height:32px}
+.actions{gap:26px}
+.print{padding:1px 16px;background:#fff;border:1px solid #cdd2d2;box-shadow:0 1px 2px #19242a0a}
+.print:hover{background:#f8f9f9;color:var(--ink);border-color:#9ea8ac}
+button:disabled{opacity:.5;cursor:default}
+.hero{position:relative;padding:49px 0 31px;isolation:isolate}
+h1{font-size:clamp(34px,3.6vw,46px);line-height:1.12;letter-spacing:-.047em;font-weight:700}
+.hero p{margin-top:12px;font-size:17px;color:var(--muted);letter-spacing:-.01em}
+.house{position:absolute;z-index:-1;right:0;bottom:5px;width:34%;height:auto;color:#67757a}
+.calculator{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.panel{border-radius:19px;min-width:0;box-shadow:0 3px 7px #17232a06,0 1px 2px #17232a06}
+.inputs{border:1px solid var(--line);background:#fff;padding:26px 32px 28px}
+h2{font-size:22px;letter-spacing:-.035em;line-height:1.25}
+.tools{display:flex;gap:14px;color:var(--muted)}
+.tools button{gap:5px;font-size:14px}
+.tools svg{width:16px}
+.costs{margin-top:16px;display:grid;gap:16px}
+.field{display:grid;grid-template-columns:1fr 50%;align-items:center;gap:0 8px}
+.label{gap:11px;font-weight:550;letter-spacing:-.015em}
+.label .icon{width:21px;height:21px;color:#566269}
+.entry{border:1px solid #cfd5d6;display:flex;align-items:center;border-radius:9px;height:51px;padding:0 15px;gap:7px;background:#fcfcfb;color:#637077;box-shadow:inset 0 1px 2px #17232a04}
+.entry input{width:100%;min-width:0;outline:none;border:none;background:none;padding:0;text-align:right;font-size:18px;font-weight:550;letter-spacing:-.01em;color:var(--ink);height:100%}
+.entry:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px #ef60251f;background:white}
+.entry:has([aria-invalid=true]){border-color:#be3a2a;background:#fff7f6}
+.error{font-size:13px;color:#ad291b;grid-column:1/-1;margin:5px 0 0;text-align:right}
+.error:empty{display:none}
+.total{font-weight:600;margin:20px 0 0;padding:18px 0 21px;border-block:1px solid #e5e8e7;gap:8px}
+.total strong{min-width:0;white-space:nowrap;font-size:20px;letter-spacing:-.025em}
+.margin{margin-top:20px;grid-template-columns:1fr 107px}
+.margin .entry{height:44px}
+.margin label{font-size:17px}
+#slider{appearance:none;-webkit-appearance:none;background:transparent;width:100%;height:32px;cursor:pointer;margin:13px 0 0;display:block;--pos:20%}
+#slider::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:linear-gradient(to right,var(--orange) var(--pos),#e6e8e8 var(--pos))}
+#slider::-moz-range-track{height:6px;border-radius:8px;background:linear-gradient(to right,var(--orange) var(--pos),#e6e8e8 var(--pos))}
+#slider::-webkit-slider-thumb{appearance:none;height:20px;width:20px;border-radius:50%;border:3px solid white;background:var(--orange);box-shadow:0 0 0 1px #ed6425,0 2px 5px #62331c44;margin-top:-7px}
+#slider::-moz-range-thumb{height:15px;width:15px;border-radius:50%;border:3px solid white;background:var(--orange);box-shadow:0 0 0 1px #ed6425}
+.ticks{font-size:12px;color:var(--muted);margin-top:1px}
+.ticks span{flex:1;text-align:center}
+.ticks span:first-child{text-align:left}
+.ticks span:last-child{text-align:right}
+.ticks span:nth-child(2){transform:translateX(-21%)}
+.ticks span:nth-child(4){transform:translateX(21%)}
+.results{padding:32px 35px;background:var(--dark);color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;isolation:isolate}
+.results:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse 60% 52% at 92% 0%,black,transparent)}
+.results h2{font-size:16px;font-weight:500;letter-spacing:0;color:#e6eaeb}
+.currency{font-size:11px;letter-spacing:.08em;color:#e3e9ea;border:1px solid #ffffff45;padding:3px 7px;border-radius:5px;font-weight:600}
+#quote{font-size:clamp(44px,5vw,62px);font-weight:650;letter-spacing:-.045em;line-height:1.17;display:block;margin:7px 0 21px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:25px}
+.stats div{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-width:0}
+.stats div+div{border-left:1px solid #ffffff30;padding-left:26px}
+.stats dt{color:#c5ced2;font-size:14px}
+.stats dd{font-size:24px;font-weight:600;letter-spacing:-.025em;white-space:nowrap}
+#profit{color:var(--profit)}
+.breakdown{border-top:1px solid #ffffff30;padding-top:24px;flex:1;display:flex;flex-direction:column}
+h3{font-size:17px;letter-spacing:-.015em;font-weight:600}
+.breakdown .row span{color:#c5ced2;font-size:13px}
+.bar{background:#ffffff12;border-radius:5px;overflow:hidden;height:14px;margin:17px 0 16px;display:flex}
+.bar span{background:var(--swatch);box-shadow:inset -2px 0 var(--dark)}
+.bar span:last-child{box-shadow:none}
+.legend{display:grid;white-space:nowrap;grid-template-columns:1fr auto minmax(60px,17%);align-items:center;gap:10px 10px;flex:1;font-size:15px}
+.legend dt{display:flex;align-items:center;gap:10px;color:#eef1f2}
+.legend dt:before{content:"";height:10px;width:10px;border-radius:3px;background:var(--swatch)}
+.legend dd{text-align:right;font-weight:500}
+.legend .share{color:#c5ced2;font-size:14px;font-weight:400}
+.explain{display:flex;align-items:flex-start;gap:12px;margin-top:22px;background:#f2f1ec;border:1px solid #e3e2dc;border-radius:13px;padding:18px 23px}
+.explain .icon{color:#a54b21;margin-top:2px}
+.explain h2{font-size:16px;letter-spacing:-.01em;margin-bottom:4px}
+.explain p{font-size:15px;color:#49545a;line-height:1.6}
+.bottom{padding:20px 1px 32px;font-size:13px;color:var(--muted);flex-wrap:wrap;gap:10px}
+.bottom span{display:flex;align-items:center;gap:6px}
+.bottom svg{width:15px;height:15px}
+dialog{border:none;box-shadow:0 20px 60px #14222630;border-radius:18px;width:min(480px,92%);padding:24px 28px 30px;color:var(--ink)}
+dialog::backdrop{background:#13212a70}
+dialog button{width:38px;background:var(--paper)}
+dialog p{margin-top:16px;font-size:15px;color:#4d575c}
+dialog strong{color:var(--ink)}
+.print-only{display:none}
+@media(max-width:1000px){
+.inputs,.results{padding:24px}
+.calculator{gap:16px}
+.house{width:30%}
+.hero p{max-width:68%;font-size:16px}
+.label{gap:8px}
+}
+@media(max-width:800px){
+.wrap{max-width:580px}
+.calculator{grid-template-columns:1fr}
+.house{display:none}
+.hero{padding:32px 0 24px}
+.hero p{max-width:none}
+nav{height:65px}
+.actions{gap:15px}
+.legend{row-gap:14px}
+}
+@media(max-width:540px){
+.wrap{width:92%}
+nav{height:61px}
+.brand{font-size:20px;gap:6px}
+.brand svg{width:27px}
+.actions{gap:8px}
+.actions button{font-size:13px;gap:5px}
+.print{padding:0 10px}
+.help{width:38px}
+.help span,.print span{display:none}
+.help .icon{width:22px;height:22px}
+.hero{padding:26px 0 20px}
+.hero p{font-size:15px;margin-top:9px}
+h1{font-size:clamp(30px,8.4vw,38px);text-wrap:balance}
+.inputs,.results{padding:20px;border-radius:15px}
+.costs{gap:12px;margin-top:13px}
+.entry{height:46px;padding:0 11px}
+.entry input{font-size:16px}
+.label{font-size:15px}
+.label .icon{width:18px}
+.total{margin-top:16px;padding:15px 0}
+.margin{grid-template-columns:1fr 90px;margin-top:16px}
+.margin label{font-size:16px}
+.stats dd{font-size:21px}
+.stats div+div{padding-left:16px}
+.stats dt{font-size:13px}
+.stats{margin-bottom:20px}
+.breakdown{padding-top:20px}
+.legend{font-size:14px;column-gap:6px;grid-template-columns:1fr auto 54px}
+.legend dt{gap:7px}
+.legend .share{font-size:13px}
+.explain{padding:16px;gap:9px;margin-top:16px}
+.explain p{font-size:14px}
+.bottom{display:grid;gap:7px}
+}
+@media(max-width:370px){
+.label .icon{display:none}
+.inputs,.results{padding:16px}
+.tools{gap:8px}
+.tools button{font-size:13px}
+h2{font-size:20px}
+.field:not(.margin){grid-template-columns:1fr 58%}
+}
+@media (max-width:450px),(min-width:801px) and (max-width:935px){
+.field:not(.margin){grid-template-columns:1fr 57%}
+.costs .entry{padding:0 9px;gap:4px}
+}
+@media(max-width:370px){
+.field:not(.margin){grid-template-columns:1fr 62%}
+.legend{grid-template-columns:1fr auto 44px;column-gap:3px}
+.legend dt{gap:4px}
+.results{padding-inline:12px}
+.legend .share{font-size:11px}
+.stats{grid-template-columns:minmax(0,54%) minmax(0,46%)}
+.stats div+div{padding-left:8px}
+}
+@media print{
+body,header,.results,.explain{background:white;color:black}
+.wrap{width:100%;max-width:none}
+.actions,.tools,.inputs,.house,.hero p,.bottom,.bar,dialog,.explain .icon,.results:before{display:none!important}
+.print-only{display:block}
+.hero{padding:24px 0}
+.calculator{display:block}
+.results{border:1px solid #888;box-shadow:none;padding:24px}
+.results *{color:black!important}
+.breakdown{border-color:#888}
+.legend{row-gap:12px}
+.print-only{margin-top:16px;font-weight:bold}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.85 2.85 0 1 1 4.3 2.5c-1 .6-1.5 1-1.5 2.2M12 17h.01" stroke-width="2"/></symbol>
+<symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5m-12 9H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 11h.2"/></symbol>
+<symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3.4 10a8.7 8.7 0 1 1 1.2 7"/></symbol>
+<symbol id="labor" viewBox="0 0 24 24"><path d="M4 15v-2a8 8 0 0 1 6-7.75M14 5.25A8 8 0 0 1 20 13v2M10 11V4h4v7M2 15h20v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="materials" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="overhead" viewBox="0 0 24 24"><path d="M3 21h18M5 21V4a1 1 0 0 1 1-1h9v18m0-13h4v13M8.5 7h.1m3 0h.1m-3.2 4h.1m3 0h.1M9 21v-5h2v5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-5M12 7.5h.01" stroke-width="2"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+</defs></svg>
+<header><nav class="wrap" aria-label="Calculator tools">
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f5682a" d="M1 11 16 2l15 9v7L16 9 1 18zm0 11 15-9 15 9-15 9Z"/><path fill="#cb4815" d="M16 31v-7.5L31 15v7z"/></svg>JobQuote</div>
+<div class="actions">
+<button class="help" aria-label="How it works" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#help"/></svg><span>How it works</span></button>
+<button class="print" aria-label="Print estimate"><svg class="icon" aria-hidden="true"><use href="#print"/></svg>Print<span style="margin-left:-4px">estimate</span></button>
+</div></nav></header>
+<main class="wrap">
+<section class="hero">
+<h1>Contractor pricing calculator</h1>
+<p>Enter your job costs and target profit margin to calculate a quote.</p>
+<svg class="house" viewBox="0 0 380 156" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true">
+<defs>
+<pattern id="siding" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0 2h5" stroke-width=".48" opacity=".65"/></pattern>
+<pattern id="shade" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M1 0v4" stroke-width=".7"/></pattern>
+<g id="window"><path fill="#f7f7f4" d="M0 0h18v30H0z"/><path d="M2 2h14v26H2zM9 2v26M2 16h14M-2 31h22M2 10h14" stroke-width=".85"/></g>
+<g id="tick"><path d="m-4 4 8-8"/></g>
+</defs>
+<g stroke="#8d9a9d" stroke-width=".65" opacity=".62"><path d="M4 135h369M19 131h330M44 12v133M118 30v123M183 6v143M274 43v111M323 19v130M56 85h301M90 26h246M68 59h174M18 97h123M94 78l76-73M160 10l86 78M233 80l62-61M256 42h98M335 121h40" stroke-dasharray="7 3 2 2"/><path d="M51 139h270M140 20h150M0 131h375M347 50v88M360 85v46M28 103h80"/></g>
+<g opacity=".88">
+<path fill="url(#siding)" d="M115 131V70l53-50h105l49 52v59z"/>
+<path fill="#efefea" d="m162 22 5-4h110l54 56H215z"/>
+<path d="M169 22h107l48 49H215M177 25l46 47m-34-47 46 47m-34-47 46 47m-34-47 46 47m-34-47 46 47m-34-47 46 47m-34-47 46 47m-34-47 46 47" stroke-width=".6"/>
+<path fill="url(#shade)" d="M214 74h116l-8 6H214z"/>
+<path fill="var(--paper)" d="M108 77l60-59 60 59h-8l-52-51-52 51z"/>
+<path d="M120 131V76l48-47 48 47v55M124 131V74m88 0v57M158 48h20m-16-4h12m-12-4h12"/>
+<use href="#window" x="147" y="56"/><use href="#window" x="171" y="56"/>
+<path fill="var(--paper)" d="M199 94l48-47h28l47 47v37H199z"/><path fill="url(#siding)" d="M207 97l40-42 41 42v34h-81z"/>
+<path fill="url(#shade)" d="M247 47h30l47 47h-31z"/>
+<path fill="var(--paper)" d="m194 97 53-53 53 53h-8l-45-45-45 45z"/>
+<path d="M209 131V94l38-38 38 38v37m5-33v33M216 131V96h63v35m-60 0V99h57v32m-57-8h57m-57-8h57m-57-8h57M295 98v33m22-33v33" />
+<path fill="url(#shade)" d="M240 76h14v9h-14z"/>
+<path fill="var(--paper)" d="M39 104l34-34h41l21 34v27H44v-27z"/>
+<path fill="url(#siding)" d="M44 131v-29l31-29 31 29v29z"/>
+<path fill="url(#shade)" d="M75 69h43l26 33h-36z"/>
+<path fill="var(--paper)" d="m34 104 41-39 41 39h-7L75 72l-34 32z"/>
+<path d="M49 131v-28l26-27 26 27v28m-42 0v-29h32v29m-29-3v-23h26v23M75 105v23m-13-13h26M106 104v27"/>
+<path fill="var(--paper)" d="M112 104h87v27h-87z"/>
+<path fill="url(#shade)" d="m100 89 100 0-9 13h-78z"/>
+<path d="M112 104h88m-83 0v27m5-27v27m69-27v27m5-27v27M132 131v-22h16v22m-8-22v22m-8-12h16m9 12v-24h23v24m-19 0v-21h15v21"/>
+<path stroke="#e46e32" stroke-width="1.55" d="m34 104 41-39 25 24h99M108 77l60-59h109l23 24M194 97l53-53 53 53M156 131h26"/>
+<path d="M24 131h327M65 134h158M199 135h106" stroke-width="1.2"/>
+<path stroke-width=".7" d="M248 10v45M168 4v31M15 104h34m-24 0v27M324 74h46m-10 0v57M44 136v15m163-15v15m83-15v15M36 145h274"/>
+<g stroke="#e46e32"><use href="#tick" x="44" y="145"/><use href="#tick" x="207" y="145"/><use href="#tick" x="290" y="145"/><use href="#tick" x="360" y="74"/><use href="#tick" x="360" y="131"/><use href="#tick" x="25" y="104"/><use href="#tick" x="25" y="131"/></g>
+</g></svg>
+</section>
+<noscript>Enable JavaScript to calculate a quote on this device.</noscript>
+<div class="calculator">
+<section class="panel inputs" aria-labelledby="costTitle">
+<div class="row"><h2 id="costTitle">Job costs</h2>
+<div class="tools"><button id="clear">Clear</button><button id="reset" title="Restore example values"><svg class="icon" aria-hidden="true"><use href="#reset-icon"/></svg>Reset</button></div></div>
+<div class="costs">
+<div class="field">
+<label for="cost0" class="label"><svg class="icon" aria-hidden="true"><use href="#labor"/></svg>Labor</label>
+<div class="entry"><span aria-hidden="true">$</span><input required autocomplete="off" inputmode="decimal" id="cost0" aria-describedby="error0" value="2,400.00" placeholder="0.00"></div>
+<p class="error" id="error0" aria-live="polite"></p></div>
+<div class="field">
+<label for="cost1" class="label"><svg class="icon" aria-hidden="true"><use href="#materials"/></svg>Materials</label>
+<div class="entry"><span aria-hidden="true">$</span><input required autocomplete="off" inputmode="decimal" id="cost1" aria-describedby="error1" value="1,200.00" placeholder="0.00"></div>
+<p class="error" id="error1" aria-live="polite"></p></div>
+<div class="field">
+<label for="cost2" class="label"><svg class="icon" aria-hidden="true"><use href="#overhead"/></svg>Overhead</label>
+<div class="entry"><span aria-hidden="true">$</span><input required autocomplete="off" inputmode="decimal" id="cost2" aria-describedby="error2" value="400.00" placeholder="0.00"></div>
+<p class="error" id="error2" aria-live="polite"></p></div>
+</div>
+<div class="row total"><span>Total cost</span><strong id="total">–</strong></div>
+<p id="zero" class="error" role="status"></p>
+<div class="field margin"><label for="target" class="label">Desired profit margin</label>
+<div class="entry"><input id="target" inputmode="decimal" required autocomplete="off" value="20" aria-describedby="error3" placeholder="0"><span aria-hidden="true">%</span></div>
+<p class="error" id="error3" aria-live="polite"></p></div>
+<input id="slider" type="range" min="0" max="99.99" step="0.01" value="20" aria-label="Adjust profit margin in percent">
+<div class="ticks row" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>99.99%</span></div>
+</section>
+<section class="panel results" aria-labelledby="resultTitle">
+<div class="row"><h2 id="resultTitle">Suggested quote</h2><span class="currency">USD</span></div>
+<output id="quote" aria-labelledby="resultTitle" for="cost0 cost1 cost2 target">–</output>
+<dl class="stats"><div><dt>Estimated profit</dt><dd id="profit">–</dd></div><div><dt>Markup on cost</dt><dd id="markup">–</dd></div></dl>
+<div class="breakdown">
+<div class="row"><h3>Cost breakdown</h3><span>% of quote</span></div>
+<div class="bar" aria-hidden="true"><span style="--swatch:var(--labor)"></span><span style="--swatch:var(--materials)"></span><span style="--swatch:var(--overhead)"></span><span style="--swatch:var(--profit)"></span></div>
+<dl class="legend"><dt style="--swatch:var(--labor)">Labor</dt><dd class="amount">–</dd><dd class="share">–</dd>
+<dt style="--swatch:var(--materials)">Materials</dt><dd class="amount">–</dd><dd class="share">–</dd>
+<dt style="--swatch:var(--overhead)">Overhead</dt><dd class="amount">–</dd><dd class="share">–</dd>
+<dt style="--swatch:var(--profit)">Profit</dt><dd class="amount">–</dd><dd class="share">–</dd></dl>
+</div>
+<p class="print-only" id="summary"></p>
+</section></div>
+<aside class="explain"><svg class="icon" aria-hidden="true"><use href="#info"/></svg><div><h2>Margin vs. markup</h2><p>Margin is profit divided by the quote. Markup is profit divided by total cost. <span id="comparison"></span></p></div></aside>
+<div class="bottom"><span><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>Calculations stay on this device.</span><span id="status">Example values · All amounts in USD before tax</span></div>
+</main>
+<dialog aria-labelledby="how"><div class="row"><h2 id="how">How it works</h2><button aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<p><strong>Enter totals for one job.</strong> Include wages and payroll costs in labor, supplies in materials, and this job’s share of expenses like rent and insurance in overhead. Use 0 for any unused category.</p>
+<p><strong>Set your margin.</strong> Enter 0% to 99.99%. The quote equals total cost ÷ (1 − margin as a decimal), rounded up to the next cent. Sales tax is excluded.</p>
+<p><strong>Check your profit.</strong> With $4,000 in costs, a 20% margin gives a $5,000 quote. The $1,000 profit is 20% of the quote and 25% of cost. Percentages are rounded for display.</p>
+<p><strong>Clear</strong> starts a new estimate. <strong>Reset</strong> restores the example. Printing includes costs and profit for internal review.</p>
+</dialog>
+<script>
+'use strict';
+const $ = sel => document.querySelector(sel);
+const all = sel => Array.from(document.querySelectorAll(sel));
+const fields = all('.entry input');
+const target = $('#target');
+const slider = $('#slider');
+const printButton = $('.print');
+const dialog = $('dialog');
+const quote = $('#quote');
+const costs = fields.slice(0,3);
+const dash = '–';
+let example = true;
+let cleared = false;
+const dirty = new Set();
+
+// Dollars and percentages both have two decimal places. Work in cents and basis points.
+function parse(raw, margin) {
+  let value = raw.trim();
+  if (!value) return {error: margin ? 'Enter a profit margin.' : 'Enter a cost, or use 0.'};
+  if (margin && value.includes(',')) return {error: 'Use a decimal point for fractional percentages.'};
+  if (margin) value = value.replace(/%$/, '').trim();
+  else value = value.replace(/^\$/, '').trim();
+  if (value.startsWith('-')) return {error: margin ? 'Use 0% to 99.99%.' : 'Cost must be zero or more.'};
+  if (!/^(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{0,2})?|\.\d{1,2})$/.test(value))
+    return {error: 'Enter a number with up to 2 decimal places.'};
+  const [whole, fraction=''] = value.replaceAll(',','').split('.');
+  const units = BigInt(whole + fraction.padEnd(2,'0'));
+  if (margin && units >= 10000n) return {error:'Use 0% to 99.99%.'};
+  if (!margin && units > 99999999999n) return {error:'Maximum per cost is $999,999,999.99.'};
+  return {units};
+}
+function money(n) {
+  return '$' + (n/100n).toLocaleString('en-US') + '.' + String(n%100n).padStart(2,'0');
+}
+const pct = number => number.toLocaleString('en-US',{maximumFractionDigits:2}) + '%';
+function calculate(total,bps) {
+  const remaining = 10000n - bps;
+  // Round up only when a fraction of a cent remains.
+  const price = (total*10000n + remaining - 1n) / remaining;
+  const profit = price - total;
+  return {price, profit, markup: Number(profit)*100/Number(total)};
+}
+function fit() {
+  for (const element of [quote,$('#profit'),$('#markup'),$('#total'),$('.legend'),...costs]) {
+    element.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(element).fontSize);
+    while (element.scrollWidth > element.clientWidth + 1 && size > 11) {
+      element.style.fontSize = (--size)+'px';
+    }
+  }
+}
+function render() {
+  const values = fields.map((field,i) => {
+    const {units,error} = parse(field.value,i===3);
+    const show = error && (!cleared || dirty.has(field));
+    $('#error'+i).textContent = show ? error : '';
+    field.setAttribute('aria-invalid',show?'true':'false');
+    return units;
+  });
+  const bps = values[3];
+  const validCosts = values.slice(0,3).every(value => value !== undefined);
+  const total = validCosts ? values[0]+values[1]+values[2] : undefined;
+  $('#total').textContent = validCosts ? money(total) : dash;
+  $('#zero').textContent = total === 0n ? 'Enter at least one cost above $0.' : '';
+  slider.value = bps === undefined ? '0' : String(Number(bps)/100);
+  slider.style.setProperty('--pos',slider.value+'%');
+  slider.setAttribute('aria-valuetext',bps === undefined ? 'Choose a margin' : slider.value+'%');
+  const result = total && bps !== undefined ? calculate(total,bps) : null;
+  printButton.disabled = !result;
+  quote.textContent = result ? money(result.price) : dash;
+  $('#profit').textContent = result ? money(result.profit) : dash;
+  $('#markup').textContent = result ? pct(result.markup) : dash;
+  $('#comparison').textContent = result ? 'This quote has a '+pct(100*Number(result.profit)/Number(result.price))+' margin and a '+pct(result.markup)+' markup.' : '';
+  $('#summary').textContent = result ? 'Internal estimate • Total cost '+money(total)+' • Target margin '+pct(Number(bps)/100)+' • Before tax' : 'Incomplete estimate';
+  $('#status').textContent = (example?'Example values · ':'')+'All amounts in USD before tax';
+  const parts = [...values.slice(0,3),result?.profit];
+  parts.forEach((value,i) => {
+    const share = result ? 100*Number(value)/Number(result.price) : 0;
+    all('.amount')[i].textContent = value === undefined ? dash : money(value);
+    all('.share')[i].textContent = result ? pct(share) : dash;
+    all('.bar span')[i].style.width = share+'%';
+  });
+  fit();
+}
+fields.forEach((field,i) => {
+  field.addEventListener('focus',() => {
+    if (i<3 && parse(field.value,false).units !== undefined) {
+      field.value = field.value.replace(/[$,]/g,'').replace(/\.00$/,'');
+    }
+    field.select();
+  });
+  field.addEventListener('input',() => {
+    example = false;
+    dirty.add(field);
+    render();
+  });
+  field.addEventListener('blur',() => {
+    const {units} = parse(field.value,i===3);
+    if (units !== undefined) field.value = i===3 ? String(Number(units)/100) : money(units).slice(1);
+    if (dirty.size || cleared) dirty.add(field);
+    render();
+  });
+  field.addEventListener('keydown',event => {
+    if (event.key==='Enter') {
+      if (i<3) fields[i+1].focus();
+      else field.blur();
+    }
+  });
+});
+slider.addEventListener('input',() => {
+  const n = Number(slider.value);
+  target.value = String(Math.min(99.99, Math.round(n)));
+  example = false;
+  dirty.add(target);
+  render();
+});
+slider.addEventListener('keydown', event => {
+  const steps = {ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageUp:10,PageDown:-10};
+  if (!Object.hasOwn(steps,event.key)) return;
+  event.preventDefault();
+  slider.value = String(Math.min(99.99,Math.max(0,Number(slider.value)+steps[event.key])));
+  slider.dispatchEvent(new Event('input'));
+});
+function start(useExample) {
+  example = useExample;
+  cleared = !useExample;
+  dirty.clear();
+  fields.forEach(field => field.value = useExample ? field.defaultValue : '');
+  render();
+  if (!useExample) costs[0].focus();
+}
+$('#clear').addEventListener('click',()=>start(false));
+$('#reset').addEventListener('click',()=>start(true));
+$('.help').addEventListener('click',()=>dialog.showModal());
+$('dialog button').addEventListener('click',()=>dialog.close());
+printButton.addEventListener('click',()=>window.print());
+window.addEventListener('resize',fit);
+window.addEventListener('pageshow',render);
+render();
+</script>
+</body>
+</html>
